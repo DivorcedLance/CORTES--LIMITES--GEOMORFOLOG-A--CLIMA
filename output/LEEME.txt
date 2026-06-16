@@ -1,0 +1,145 @@
+# MAPAS DE LA CUENCA DE HUARAL
+
+Documentación completa de los 4 mapas generados.
+Ver también: `README_climatico.md`, `README_geomorfologico.md`, `README_hidrologico.md`, `README_geologico.md`.
+
+## 4 MAPAS GENERADOS (cada uno en su subcarpeta de `output\`)
+
+| # | Mapa | Carpeta | Contenido |
+|---|------|---------|-----------|
+| 1 | Climático | `output\climatico\` | `Layout_climatico.png`, `mapa_climatico.qgz`, `README_climatico.md` |
+| 2 | Geomorfológico | `output\geomorfologico\` | `Layout_geomorfologico.png`, `mapa_geomorfologico.qgz`, `README_geomorfologico.md` |
+| 3 | Hidrológico | `output\hidrologico\` | `Layout_hidrologico.png`, `mapa_hidrologico.qgz`, `README_hidrologico.md` |
+| 4 | Hidrogeológico | `output\hidrogeologico\` | `Layout_hidrogeologico.png`, `mapa_hidrogeologico.qgz`, `README_hidrogeologico.md` |
+
+## Especificaciones comunes a los 4 mapas
+
+| Parámetro | Valor |
+|-----------|-------|
+| Tamaño página | 420 × 420 mm |
+| Tamaño mapa | 360 × 360 mm |
+| Margen superior | 50 mm (espacio para título + subtítulo) |
+| Margen izquierdo | 25 mm |
+| Proyección | UTM EPSG:32718 (WGS84 / Zona 18S) |
+| Extent | 120 × 120 km centrado en (290000, 8750765) |
+| Escala | 1:324000 |
+| Grilla | 10 km, tipo cruz, anotaciones UTM en Arial 11pt bold |
+| DPI exportación | 300 |
+| Formato | PNG |
+| Marco decorativo | 2mm negro, fondo crema (245,245,235) |
+| Norte | `NorthArrow_01.svg`, 20×20mm |
+| Escala gráfica | Single Box, 3 segmentos × 20km = 60km, abajo-izquierda |
+
+## Estructura de archivos
+
+```
+C:\Users\divor\Downloads\CORTES, LIMITES, GEOMORFOLOGÍA, CLIMA\
+├── input\                                           ← Datos geográficos necesarios
+│   ├── gdb_geomapa\                                 ← GDB (clima, geomorf, límite distrital)
+│   │   └── Geomorfología_MAPA.gdb\
+│   ├── shp_rios_indeci\                             ← Ríos INDECI (SHP)
+│   │   └── Rios_y_Quebradas_INDECI_*.shp (+.dbf,.prj,.shx,...)
+│   └── shp_hidrogeologia\                           ← Hidrogeología nacional (SHP)
+│       └── Hidrogeologia_Nacional_*.shp (+.dbf,.prj,.shx,...)
+│
+├── scripts\                                         ← Scripts Python para regenerar
+│   ├── create_climatico.py
+│   ├── create_geomorfologico.py
+│   ├── create_hidrologico.py
+│   ├── create_geologico.py
+│   └── export_qgz.py
+│
+└── output\                                          ← RESULTADOS FINALES (organizados por mapa)
+    ├── climatico\
+    │   ├── Layout_climatico.png
+    │   ├── mapa_climatico.qgz
+    │   └── README_climatico.md
+    ├── geomorfologico\
+    │   ├── Layout_geomorfologico.png
+    │   ├── mapa_geomorfologico.qgz
+    │   └── README_geomorfologico.md
+    ├── hidrologico\
+    │   ├── Layout_hidrologico.png
+    │   ├── mapa_hidrologico.qgz
+    │   └── README_hidrologico.md
+    ├── hidrogeologico\
+    │   ├── Layout_hidrogeologico.png
+    │   ├── mapa_hidrogeologico.qgz
+    │   └── README_hidrogeologico.md
+    └── LEEME.txt                                    ← Este archivo
+```
+
+### Capas usadas en el GDB (`input\gdb_geomapa\Geomorfología_MAPA.gdb`)
+- `LimiteDistrita_ExportFeature2` — Límite distrital (3 distritos, usado como Mascara y Limite)
+- `clasif_clima_19_PairwiseClip` — Clima (9 features, campo `CODIGO`)
+- `Lima_GEOMORFOLO_PairwiseClip` — Geomorfología (428 features, campo `sub_uni`)
+
+## Marcos / esquemas de trabajo aplicados
+
+### 1. Paletas de colores estándar
+| Mapa | Esquema | Justificación |
+|------|---------|---------------|
+| Climático | **Köppen-Geiger** | Sistema internacional de clasificación climática. B=árido (ocres), C=templado (verdes), D=frío (violetas), E=polar (grises) |
+| Geomorfológico | **Estilo INGEMMET** | Convención peruana para geoformas. Montañas=rosas/rojos, Colinas=tonos más claros, Vertientes=tonos tierra, Planicies=amarillos, Glaciar/Agua=blanco-azul |
+| Hidrológico | **ANA / HIDRICOS** | Estándar peruano para ríos. Azul cobalto #0D47A1 para ríos principales |
+| Hidrogeológico | **Estándar hidrogeológico internacional** | Acuíferos porosos=azul claro→oscuro, Acuíferos fisurados=teal, Acuitardos=rosa/magenta, Acuifugos=gris oscuro, Lagunas=cyan |
+
+### 2. Cartografía
+- ✅ Subtítulo con datum y proyección en cada mapa
+- ✅ Numeración "Mapa N.° X" para referencia en informes
+- ✅ Pie de fuente con atribución de datos y proyección
+- ✅ Sin capa Provincias (no aportaba valor visual)
+- ✅ Leyendas jerarquizadas (orden lógico de mayor a menor)
+
+### 3. Leyendas (orden de aparición)
+- **Climático**: 9 categorías Köppen en orden jerárquico (B→C→D→E→especiales)
+- **Geomorfológico**: 27 categorías en 7 grupos (Montañas, Colinas y lomadas, Colinas, Vertientes, Planicies/Terrazas, Glaciar/Agua, Otros)
+- **Hidrológico**: 1 entrada (Ríos y quebradas) + Límite de Cuenca
+- **Hidrogeológico**: 13 categorías en 4 grupos (Acuíferos, Acuitardos, Acuifugos, Otros)
+
+## ADVERTENCIAS PARA QGIS
+
+1. **NUNCA uses `from qgis.core import *`** - Usa imports explícitos
+2. **NUNCA uses `QgsProject.instance()` antes de `QApplication.instance()`**
+3. **Usa `C:\OSGeo4W\bin\python-qgis.bat`** para ejecutar scripts
+4. **El error "ERROR 6: PNG driver..." es INOFENSIVO** - El PNG se genera igual
+5. **`QFont.Bold` no existe en PyQt5** - Usa `QFont(...)` + `.setBold(True)`
+6. **Los GeoPackages temporales en `%TEMP%` pueden no renderizarse** - usar memory layer + InvertedPolygonRenderer cuando sea posible (alternativa usada: en clim/geomorf se aplica InvertedPolygonRenderer directo sobre la capa GDB)
+
+## PROBLEMAS CONOCIDOS (P0, no resueltos por decisión del usuario)
+
+| # | Problema | Mapas afectados | Razón |
+|---|----------|-----------------|-------|
+| P0-1 | Mascara no se renderiza | Hidrológico, Hidrogeológico | Memory layers y GeoPackages no renderizan en este entorno QGIS. La InvertedPolygonRenderer sobre la capa GDB (clim/geomorf) SÍ funciona |
+| P0-2 | Límite "Distrital" (3 distritos) no cubre zona NE | 4 mapas | La cuenca real requiere calcular la unión de polígonos climáticos; el resultado no se renderiza en hid/geol |
+| P0-3 | Ríos/hidrogeología se ven en TODA el área | Hidrológico, Hidrogeológico | Sin mascara funcional (P0-1) |
+
+El workaround aplicado en hidrológico/hidrogeológico: bbox filter en subset string + convex hull para el subset (WKT corto de 1261 chars). El resultado filtra parcialmente pero el "clip" estricto no es posible sin P0-1 resuelto.
+
+## NOTAS DE ITERACIÓN
+
+El centro del extent (290000, 8750765) se encontró después de iterar 20+ zooms:
+- Inicio con extent 300km (cuenca = 19% del mapa, absurdo)
+- Zoom progresivo hasta 120km (cuenca bien encuadrada)
+- Centro ajustado al este (+21km del bbox center) por la cola glaciar oriental
+- Centro ajustado al sur (+20km del bbox center) por el "pico" sur de la cuenca
+
+## Scripts para regenerar (en `scripts/`)
+
+```cmd
+:: 1. Generar los proyectos QGIS (.qgz) en sus respectivas subcarpetas
+cmd /c "C:\OSGeo4W\bin\python-qgis.bat scripts\create_climatico.py"
+cmd /c "C:\OSGeo4W\bin\python-qgis.bat scripts\create_geomorfologico.py"
+cmd /c "C:\OSGeo4W\bin\python-qgis.bat scripts\create_hidrologico.py"
+cmd /c "C:\OSGeo4W\bin\python-qgis.bat scripts\create_geologico.py"
+
+:: 2. Exportar cada uno a PNG (300 DPI) en la misma subcarpeta
+cmd /c "C:\OSGeo4W\bin\python-qgis.bat scripts\export_qgz.py mapa_climatico.qgz Layout_Climatico"
+cmd /c "C:\OSGeo4W\bin\python-qgis.bat scripts\export_qgz.py mapa_geomorfologico.qgz Layout_Geomorfologico"
+cmd /c "C:\OSGeo4W\bin\python-qgis.bat scripts\export_qgz.py mapa_hidrologico.qgz Layout_Hidrologico"
+cmd /c "C:\OSGeo4W\bin\python-qgis.bat scripts\export_qgz.py mapa_hidrogeologico.qgz Layout_Hidrogeologico"
+```
+
+> Nota: `export_qgz.py` detecta la subcarpeta automáticamente según el nombre del qgz
+> (`mapa_climatico.qgz` → `output\climatico\`, `mapa_hidrogeologico.qgz` → `output\hidrogeologico\`).
+> El error "ERROR 6: PNG driver..." es inofensivo — el PNG se genera igual.
